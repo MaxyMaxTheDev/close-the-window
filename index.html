@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Runaway App Desktop</title>
+<style>
+  body { margin:0; background:#0078D7; font-family:sans-serif; overflow:hidden; }
+  #desktop { position:relative; width:100vw; height:100vh; }
+  .window { width:300px; height:200px; background:#fff; border:2px solid #333; border-radius:5px;
+            position:absolute; top:100px; left:100px; display:flex; flex-direction:column; box-shadow:0 0 10px rgba(0,0,0,0.5);}
+  .titlebar { background:#444; color:#fff; padding:5px; cursor:grab; display:flex; justify-content:space-between; align-items:center; }
+  .content { flex:1; padding:10px; text-align:center; }
+  .btn { background:red; width:20px; height:20px; text-align:center; line-height:18px; cursor:pointer; border-radius:2px; user-select:none; }
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div class="window" id="runawayApp">
+    <div class="titlebar">
+      <span>Runaway App</span>
+      <div class="btn" id="closeBtn">X</div>
+    </div>
+    <div class="content">
+      Try to close me!
+    </div>
+  </div>
+</div>
+
+<script>
+const app = document.getElementById("runawayApp");
+const closeBtn = document.getElementById("closeBtn");
+let clickCount = 0;
+
+// Drag functionality
+let isDragging = false, offsetX, offsetY;
+app.querySelector('.titlebar').addEventListener('mousedown', e => {
+  isDragging = true;
+  offsetX = e.clientX - app.offsetLeft;
+  offsetY = e.clientY - app.offsetTop;
+});
+document.addEventListener('mouseup', () => isDragging=false);
+document.addEventListener('mousemove', e => {
+  if(isDragging){
+    app.style.left = `${e.clientX-offsetX}px`;
+    app.style.top = `${e.clientY-offsetY}px`;
+  }
+});
+
+// Close button runs away
+closeBtn.addEventListener('mouseover', () => {
+  const x = Math.random() * (window.innerWidth - app.offsetWidth);
+  const y = Math.random() * (window.innerHeight - app.offsetHeight);
+  app.style.left = `${x}px`;
+  app.style.top = `${y}px`;
+});
+
+// Click tracking + endings
+closeBtn.addEventListener('click', () => {
+  clickCount++;
+  if(clickCount >= 5){
+    alert("😌 You finally got me! Good Ending unlocked!");
+    app.querySelector('.content').innerText = "Thank you for catching me!";
+    closeBtn.style.display = "none";
+  } else if(clickCount===3){
+    // spawn an extra app for chaos ending
+    const clone = app.cloneNode(true);
+    clone.style.left = `${Math.random()*(window.innerWidth-300)}px`;
+    clone.style.top = `${Math.random()*(window.innerHeight-200)}px`;
+    document.getElementById('desktop').appendChild(clone);
+    alert("😈 Too eager! Chaos Ending triggered!");
+  } else{
+    alert("Haha, still running away!");
+  }
+});
+
+// Optional: bad ending if they try to leave
+window.addEventListener('beforeunload', e => {
+  e.preventDefault();
+  alert("👀 Leaving so soon? Bad Ending!");
+  e.returnValue = '';
+});
+</script>
+</body>
+</html>
